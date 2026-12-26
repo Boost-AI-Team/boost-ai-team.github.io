@@ -1,4 +1,4 @@
-// 无头截图：node tools/shot.mjs --url <url> --out <png> [--w 1440] [--h 900] [--full] [--dsf 1]
+// 无头截图：node tools/shot.mjs --url <url> --out <png> [--w 1440] [--h 900] [--full] [--dsf 1] [--scheme light|dark] [--transparent]
 // 用 CDP 驱动无头 Edge，输出 PNG（--full 截整页）。
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -22,6 +22,8 @@ const full = process.argv.includes('--full');
 const wait = Number(arg('wait', 500));
 const evalFile = arg('evalFile');
 const evalExpr = arg('eval') || (evalFile ? await readFile(resolve(evalFile), 'utf8') : null);
+const scheme = arg('scheme', '');          // light | dark，模拟系统深浅色
+const transparent = process.argv.includes('--transparent');
 
 // 整页截图前把 sticky/fixed 元素改成 static，避免顶栏在长图里重复拼接
 const STICKY_OFF = `(() => {
@@ -102,6 +104,16 @@ try {
   await send('Page.enable', {}, sessionId);
   await send('Emulation.setDeviceMetricsOverride',
     { width, height, deviceScaleFactor: dsf, mobile: false }, sessionId);
+  // 模拟系统深浅色，用于检查 favicon 自适应
+  if (scheme) {
+    await send('Emulation.setEmulatedMedia',
+      { features: [{ name: 'prefers-color-scheme', value: scheme }] }, sessionId);
+  }
+  // 透明背景，导出图标用
+  if (transparent) {
+    await send('Emulation.setDefaultBackgroundColorOverride',
+      { color: { r: 0, g: 0, b: 0, a: 0 } }, sessionId);
+  }
 
   const loaded = waitEvent('Page.loadEventFired');
   await send('Page.navigate', { url }, sessionId);
