@@ -1,0 +1,11 @@
+import { readFileSync, statSync } from 'node:fs';
+const p = 'D:/Boost/website/index.html';
+const c = readFileSync(p, 'utf8');
+const st = statSync(p);
+const i = c.indexOf('alt="Boost Work"');
+const j = c.indexOf('<article class="card"');
+console.log('mtime:', st.mtime.toISOString(), 'size:', st.size);
+console.log('region:', JSON.stringify(c.slice(i - 300, i + 30)));
+console.log('count broken:', (c.match(/class="card" is-disabled/g) || []).length);
+console.log('count ok:', (c.match(/class="card is-disabled"/g) || []).length);
+console.log('descs:', (c.match(/<p class="card-desc">([^<]*)<\/p>/g) || []).join(' | '));

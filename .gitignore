@@ -1,0 +1,7 @@
+# 本地工具产物
+tools/.edge-profile/
+tools/lab/
+.backups/
+shots/
+node_modules/
+*.log

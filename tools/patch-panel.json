@@ -1,0 +1,1 @@
+{"items":[{"from":"  width: min(560px, 100%);\n  padding: 28px 30px 30px;","to":"  width: min(560px, 100%);\n  max-height: min(86vh, 780px);\n  overflow-y: auto;\n  padding: 28px 30px 30px;"}]}
